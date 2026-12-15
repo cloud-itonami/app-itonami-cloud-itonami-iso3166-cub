@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-cub
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.cubmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-cub")
+  (:iri-base "https://itonami.cloud/ns/cub-market-entry-compliance#")
+
+  (class :cub-market-entry-compliance/IngaKikaku
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/entityId)
+    (:required [:cub-market-entry-compliance/entityId :cub-market-entry-compliance/legalForm :cub-market-entry-compliance/countryOfOrigin :cub-market-entry-compliance/registeredCapital :cub-market-entry-compliance/registrationDate :cub-market-entry-compliance/isActive])
+    (:invariant "An IngaKikaku must have at least one active JukyoKakunin before transitioning to isActive=true; isActive cannot be set to true without a cor")
+    (:meaning "governs the lifecycle state of a foreign-investment vehicle from registration through active operation to dissolution"))
+
+  (class :cub-market-entry-compliance/JukyoKakunin
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/caseId)
+    (:required [:cub-market-entry-compliance/caseId :cub-market-entry-compliance/status :cub-market-entry-compliance/reviewingBody :cub-market-entry-compliance/submissionDate :cub-market-entry-compliance/decisionDate :cub-market-entry-compliance/isApproved :cub-market-entry-compliance/entityId])
+    (:invariant "A JukyoKakunin with reviewingBody='Consejo de Estado' cannot be approved by an actor whose role is 'delegado-jefe'; only the designated revi")
+    (:meaning "ensures authorization cases are routed to the correct reviewing body per Article 21 of Ley No. 118"))
+
+  (class :cub-market-entry-compliance/HoukiGyomu
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/obligationId)
+    (:required [:cub-market-entry-compliance/obligationId :cub-market-entry-compliance/statuteReference :cub-market-entry-compliance/complianceDeadline :cub-market-entry-compliance/isFulfilled :cub-market-entry-compliance/penaltyDescription :cub-market-entry-compliance/entityId])
+    (:invariant "A HoukiGyomu with isFulfilled=false and a complianceDeadline in the past must be escalated to a BunsekiKiroku with analysisType='compliance-")
+    (:meaning "tracks statutory obligations and enforces compliance deadlines under Decreto-Ley 226/2001 and Ley No. 118"))
+
+  (class :cub-market-entry-compliance/ZeimuTouroku
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/nitId)
+    (:required [:cub-market-entry-compliance/nitId :cub-market-entry-compliance/registrationDate :cub-market-entry-compliance/taxCategory :cub-market-entry-compliance/annualRevenue :cub-market-entry-compliance/isActive :cub-market-entry-compliance/entityId])
+    (:invariant "A ZeimuTouroku cannot exist without a parent IngaKikaku; the nitId must be unique across all active registrations and must match the format")
+    (:meaning "maintains the integrity of ONAT tax registrations and their linkage to investment vehicles"))
+
+  (class :cub-market-entry-compliance/BunsekiKiroku
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/analysisId)
+    (:required [:cub-market-entry-compliance/analysisId :cub-market-entry-compliance/analysisType :cub-market-entry-compliance/confidenceScore :cub-market-entry-compliance/generatedAt :cub-market-entry-compliance/requiresHumanReview :cub-market-entry-compliance/caseId])
+    (:invariant "Once a SoumuKiroku is written, its payloadHash must remain unchanged; any modification attempt must be rejected and logged as a separate int")
+    (:meaning "guarantees the append-only, tamper-evident nature of the audit ledger"))
+
+  (class :cub-market-entry-compliance/SoumuKiroku
+    (:extends [:kotoba/Resource])
+    (:implements [:cub-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cub-market-entry-compliance/ledgerEntryId)
+    (:required [:cub-market-entry-compliance/ledgerEntryId :cub-market-entry-compliance/eventType :cub-market-entry-compliance/actorId :cub-market-entry-compliance/occurredAt :cub-market-entry-compliance/payloadHash :cub-market-entry-compliance/caseId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit trail entry recording state transitions, decisions, and actions taken within the market-entry compliance pipeline for accountability and transparency."))
+
+  (relation :cub-market-entry-compliance/hasAuthorizationCase
+    (:from :cub-market-entry-compliance/IngaKikaku)
+    (:to :cub-market-entry-compliance/JukyoKakunin)
+    (:foreign-key :cub-market-entry-compliance/entityId))
+
+  (relation :cub-market-entry-compliance/carriesObligation
+    (:from :cub-market-entry-compliance/IngaKikaku)
+    (:to :cub-market-entry-compliance/HoukiGyomu)
+    (:foreign-key :cub-market-entry-compliance/entityId))
+
+  (relation :cub-market-entry-compliance/hasTaxRegistration
+    (:from :cub-market-entry-compliance/IngaKikaku)
+    (:to :cub-market-entry-compliance/ZeimuTouroku)
+    (:foreign-key :cub-market-entry-compliance/entityId))
+
+  (relation :cub-market-entry-compliance/analyzedByRecord
+    (:from :cub-market-entry-compliance/JukyoKakunin)
+    (:to :cub-market-entry-compliance/BunsekiKiroku)
+    (:foreign-key :cub-market-entry-compliance/caseId))
+
+  (relation :cub-market-entry-compliance/loggedInLedger
+    (:from :cub-market-entry-compliance/JukyoKakunin)
+    (:to :cub-market-entry-compliance/SoumuKiroku)
+    (:foreign-key :cub-market-entry-compliance/caseId))
+
+  (action :cub-market-entry-compliance/submit-authorization-case
+    (:target :cub-market-entry-compliance/JukyoKakunin)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new foreign-investment authorization case under Article 21 of Ley No. 118 and routes it to the appropriate reviewing body (Consejo de Estado, Consejo de Ministros, or del"))
+
+  (action :cub-market-entry-compliance/approve-authorization-case
+    (:target :cub-market-entry-compliance/JukyoKakunin)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an authorization case as approved, triggering downstream obligations and enabling Registro Mercantil registration for the associated investment vehicle."))
+
+  (action :cub-market-entry-compliance/register-tax-vehicle
+    (:target :cub-market-entry-compliance/ZeimuTouroku)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates ONAT tax registration for a foreign-investment vehicle, assigning a NIT and establishing the tax category under Cuban tax law."))
+
+  (action :cub-market-entry-compliance/flag-compliance-gap
+    (:target :cub-market-entry-compliance/HoukiGyomu)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a statutory obligation as unfulfilled and generates a compliance alert, recording the gap in the audit ledger for transparency and follow-up."))
+
+  (action :cub-market-entry-compliance/generate-compliance-analysis
+    (:target :cub-market-entry-compliance/BunsekiKiroku)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the market-entry governor or LLM pipeline to produce a risk assessment or statutory review for a given authorization case, with optional human-review flagging."))
+
+)
