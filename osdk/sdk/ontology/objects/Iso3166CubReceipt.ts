@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IngaKikaku } from './IngaKikaku.js';
+import type { Iso3166CubSchemeEntry } from './Iso3166CubSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace HoukiGyomu {
+export namespace Iso3166CubReceipt {
   export type PropertyKeys =
-    | 'complianceDeadline'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFulfilled'
-    | 'obligationId'
-    | 'penaltyDescription'
-    | 'statuteReference'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly investmentVehicle: $SingleLinkAccessor<IngaKikaku>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166CubSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceDeadline'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly complianceDeadline: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace HoukiGyomu {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace HoukiGyomu {
     /**
      *   property status: active
      *
-     *   display name: 'IsFulfilled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFulfilled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObligationId'
+     *   display name: 'ReceiptId'
      */
-    readonly obligationId: $PropType['string'];
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PenaltyDescription'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly penaltyDescription: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatuteReference'
+     *   display name: 'RootCid'
      */
-    readonly statuteReference: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace HoukiGyomu {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<HoukiGyomu, HoukiGyomu.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166CubReceipt, Iso3166CubReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HoukiGyomu.Props = keyof HoukiGyomu.Props,
-  > = $Osdk.Instance<HoukiGyomu, OPTIONS, K>;
+    K extends keyof Iso3166CubReceipt.Props = keyof Iso3166CubReceipt.Props,
+  > = $Osdk.Instance<Iso3166CubReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof HoukiGyomu.Props = keyof HoukiGyomu.Props,
+    K extends keyof Iso3166CubReceipt.Props = keyof Iso3166CubReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface HoukiGyomu extends $ObjectTypeDefinition {
+export interface Iso3166CubReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'HoukiGyomu';
-  primaryKeyApiName: 'obligationId';
+  apiName: 'Iso3166CubReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: HoukiGyomu.ObjectSet;
-    props: HoukiGyomu.Props;
-    linksType: HoukiGyomu.Links;
-    strictProps: HoukiGyomu.StrictProps;
-    requiredProps: 'obligationId';
-    apiName: 'HoukiGyomu';
-    description: 'A legal obligation imposed on foreign-investment vehicles under Cuban statute, including Decreto-Ley 226/2001 (Registro Mercantil) and Ley No. 118 compliance requirements.';
-    displayName: 'Statutory Obligation';
+    objectSet: Iso3166CubReceipt.ObjectSet;
+    props: Iso3166CubReceipt.Props;
+    linksType: Iso3166CubReceipt.Links;
+    strictProps: Iso3166CubReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166CubReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-CUB.';
+    displayName: 'ISO3166-CUB Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface HoukiGyomu extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      investmentVehicle: $ObjectMetadata.Link<IngaKikaku, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166CubSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'obligationId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceDeadline'
+       *   display name: 'CanonicalTargetId'
        */
-      complianceDeadline: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface HoukiGyomu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface HoukiGyomu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFulfilled'
+       *   display name: 'OntologyVerificationState'
        */
-      isFulfilled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObligationId'
+       *   display name: 'ReceiptId'
        */
-      obligationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PenaltyDescription'
+       *   display name: 'RepositoryAnchorId'
        */
-      penaltyDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatuteReference'
+       *   display name: 'RootCid'
        */
-      statuteReference: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface HoukiGyomu extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.HoukiGyomu';
+    rid: 'ri.Iso3166CubReceipt';
     status: 'ACTIVE';
-    titleProperty: 'obligationId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const HoukiGyomu = {
+export const Iso3166CubReceipt = {
   type: 'object',
-  apiName: 'HoukiGyomu',
+  apiName: 'Iso3166CubReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'obligationId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.HoukiGyomu',
+    rid: 'ri.Iso3166CubReceipt',
   },
-} satisfies HoukiGyomu & { internalDoNotUseMetadata: { rid: string } } as HoukiGyomu;
+} satisfies Iso3166CubReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166CubReceipt;
